@@ -25,9 +25,10 @@ Check if zitadel works as expected
 Check if metrics are exported
     # NS8 runs imageroot/bin/export-metrics every five minutes; with metrics
     # enabled it prints Zitadel's Prometheus exposition from /debug/metrics.
-    ${rc} =    Execute Command    bash -c 'for i in $(seq 1 60); do out=$(runagent -m ${module_id} export-metrics); if [ -n "$out" ]; then echo "$out" | head -5; exit 0; fi; sleep 5; done; exit 1'
+    # return_rc=True returns [stdout, rc]: unpack it before comparing
+    ${out}    ${rc} =    Execute Command    bash -c 'for i in $(seq 1 60); do out=$(runagent -m ${module_id} export-metrics); if [ -n "$out" ]; then echo "$out" | head -5; exit 0; fi; sleep 5; done; exit 1'
     ...    return_rc=True
-    Should Be Equal As Integers    ${rc}  0
+    Should Be Equal As Integers    ${rc}  0    ${out}
 
 Check if the metrics settings are saved
     ${output}    ${rc} =    Execute Command    bash -c 'runagent -m ${module_id} cat zitadel-app.env 2>/dev/null || cat ~/.config/state/zitadel-app.env'
