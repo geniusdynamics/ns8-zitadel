@@ -24,7 +24,7 @@ The directory-login integration provisions LDAP identity providers on Zitadel. C
 
 ## Keeping this guide current
 
-Reviewed against Zitadel **v4.20.5**, NS8 core stable commit `e27e2abbeee37e16e92c23027dbe0d3403aa385c`, and the `ns8-idp` reference commit `428668941469be93fc200c508718171f3c9cdd04`. These are contract review references. Record the exact NS8 core and IdP revisions from the next end-to-end validation run. Revisit the provider contract when the community discussion or NS8 implementation changes. The community reply confirms that issuer discovery, multi-domain accounts, and per-provider consumer permissions are open design questions in the alpha prototype.
+The module ships Zitadel **v4.22.0**; the SSO contract below was reviewed against **v4.20.5** and has not been re-reviewed since. The review used NS8 core stable commit `e27e2abbeee37e16e92c23027dbe0d3403aa385c`, and the `ns8-idp` reference commit `428668941469be93fc200c508718171f3c9cdd04`. These are contract review references. Record the exact NS8 core and IdP revisions from the next end-to-end validation run. Revisit the provider contract when the community discussion or NS8 implementation changes. The community reply confirms that issuer discovery, multi-domain accounts, and per-provider consumer permissions are open design questions in the alpha prototype.
 
 [Follow the NethServer community discussion on Authentik and Zitadel provider blockers](https://community.nethserver.org/t/ns8-idp-via-authentik-and-zitadel-identified-blockers-for-the-ns8-sso-provider-and-suggested-improvements/29433)
 
