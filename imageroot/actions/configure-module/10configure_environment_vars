@@ -63,6 +63,20 @@ if SMTP_HOST:
         }
     )
 
+# Metrics: Zitadel exposes the Prometheus exposition on /debug/metrics of its
+# HTTP port. NS8 reads it with imageroot/bin/export-metrics.
+METRICS_ENABLED = bool(data.get("metrics_enabled", False))
+if METRICS_ENABLED:
+    # Zitadel v4.22+ drops these two histograms by default, but a configured
+    # list REPLACES the default: always repeat them (cmd/defaults.yaml).
+    dropped = ["http.server.request.body.size", "http.server.response.body.size"]
+    dropped += data.get("metrics_drop_instruments") or []
+    zitadel_app_config.update({
+        "ZITADEL_INSTRUMENTATION_METRIC_EXPORTER_TYPE": "prometheus",
+        "ZITADEL_INSTRUMENTATION_METRIC_DROPINSTRUMENTS": ",".join(dict.fromkeys(dropped)),
+    })
+agent.set_env("METRICS_ENABLED", "true" if METRICS_ENABLED else "false")
+
 zitadel_app_config = {
     k: v
     for k, v in zitadel_app_config.items()

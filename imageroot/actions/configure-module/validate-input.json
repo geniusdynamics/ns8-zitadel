@@ -45,6 +45,24 @@
                 "minLength": 1,
                 "maxLength": 253
             }
+        },
+        "metrics_enabled": {
+            "type": "boolean",
+            "title": "Metrics",
+            "description": "Expose Prometheus metrics on /debug/metrics, collected by NS8 metrics."
+        },
+        "metrics_drop_instruments": {
+            "type": "array",
+            "title": "Dropped metric instruments",
+            "description": "Instrument names that are neither recorded nor exported (wildcards * and ? allowed). The two default body-size histograms always stay dropped.",
+            "maxItems": 100,
+            "uniqueItems": true,
+            "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "pattern": "^[A-Za-z0-9_.*?/-]+$"
+            }
         }
     }
 }

@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+
+#
+# Copyright (C) 2026 Nethesis S.r.l.
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# NS8 metrics contract: the node runs this every five minutes and serves the
+# printed Prometheus text through node_exporter. It must be fast (30 s), read
+# only, and free of reserved labels (module, module_id).
+#
+# Zitadel exposes the Prometheus exposition on /debug/metrics of its HTTP
+# port; the pod publishes that port on 127.0.0.1:${TCP_PORT}.
+#
+
+import os
+import sys
+import urllib.error
+import urllib.request
+
+if os.environ.get("METRICS_ENABLED") != "true":
+    # Metrics are off: print nothing, the node keeps the last output.
+    sys.exit(0)
+
+port = os.environ.get("TCP_PORT", "")
+if not port:
+    print("export-metrics: TCP_PORT is not set", file=sys.stderr)
+    sys.exit(1)
+
+url = f"http://127.0.0.1:{port}/debug/metrics"
+try:
+    with urllib.request.urlopen(url, timeout=20) as response:
+        sys.stdout.buffer.write(response.read())
+except (urllib.error.URLError, OSError) as exc:
+    print(f"export-metrics: cannot read {url}: {exc}", file=sys.stderr)
+    sys.exit(1)

@@ -39,7 +39,12 @@
     "ldap_additional": "Additional user domains",
     "ldap_token_help": "Install a Zitadel directory management token on this node before saving.",
     "ldap_invalid_selection": "Choose available NS8 domains, with a primary domain and no duplicates.",
-    "ldap_token_required": "Install a directory management token for this Zitadel hostname."
+    "ldap_token_required": "Install a directory management token for this Zitadel hostname.",
+    "metrics_heading": "Metrics",
+    "metrics_enabled": "Expose Prometheus metrics",
+    "metrics_drop_instruments": "Additional dropped instruments",
+    "metrics_drop_instruments_help": "Comma-separated instrument names (wildcards * and ? are allowed). The body-size histograms are always dropped. See docs/metrics.md.",
+    "metrics_drop_instruments_invalid": "Use only letters, digits, _, ., *, ?, / and -"
   },
   "about": {
     "title": "About"

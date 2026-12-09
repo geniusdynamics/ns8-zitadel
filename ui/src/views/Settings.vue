@@ -61,6 +61,33 @@
                 $t("settings.enabled")
               }}</template>
             </cv-toggle>
+            <h3 class="mg-bottom">{{ $t("settings.metrics_heading") }}</h3>
+            <cv-toggle
+              value="metricsEnabled"
+              :label="$t('settings.metrics_enabled')"
+              v-model="metricsEnabled"
+              :disabled="loading.getConfiguration || loading.configureModule"
+              class="mg-bottom"
+            >
+              <template slot="text-left">{{
+                $t("settings.disabled")
+              }}</template>
+              <template slot="text-right">{{
+                $t("settings.enabled")
+              }}</template>
+            </cv-toggle>
+            <cv-text-input
+              v-if="metricsEnabled"
+              :label="$t('settings.metrics_drop_instruments')"
+              v-model.trim="metricsDropInstruments"
+              class="mg-bottom"
+              :invalid-message="$t(error.metrics_drop_instruments)"
+              :disabled="loading.getConfiguration || loading.configureModule"
+              ref="metrics_drop_instruments"
+            />
+            <p v-if="metricsEnabled" class="mg-bottom">
+              {{ $t("settings.metrics_drop_instruments_help") }}
+            </p>
             <h3 class="mg-bottom">{{ $t("settings.ldap_heading") }}</h3>
             <cv-select
               v-model="ldapDomain"
@@ -152,6 +179,8 @@ export default {
       urlCheckInterval: null,
       host: "",
       ldapDomain: "",
+      metricsEnabled: false,
+      metricsDropInstruments: "",
       ldapAdditional: [],
       ldapAvailable: [],
       ldapTokenConfigured: false,
@@ -166,6 +195,7 @@ export default {
         configureModule: "",
         host: "",
         ldap_domain: "",
+        metrics_drop_instruments: "",
         lets_encrypt: "",
         http2https: "",
       },
@@ -252,6 +282,8 @@ export default {
       const config = taskResult.output;
       this.host = config.host;
       this.ldapDomain = config.ldap_domain || "";
+      this.metricsEnabled = Boolean(config.metrics_enabled);
+      this.metricsDropInstruments = (config.metrics_drop_instruments || []).join(", ");
       this.ldapAdditional = config.ldap_additional_domains || [];
       this.ldapAvailable = config.ldap_available || [];
       this.ldapTokenConfigured = Boolean(config.ldap_token_configured);
@@ -265,6 +297,15 @@ export default {
       this.clearErrors(this);
 
       let isValidationOk = true;
+      const instruments = this.metricsDropInstruments
+        .split(",")
+        .map((name) => name.trim())
+        .filter((name) => name);
+      if (instruments.some((name) => !/^[A-Za-z0-9_.*?/-]+$/.test(name))) {
+        this.error.metrics_drop_instruments =
+          "settings.metrics_drop_instruments_invalid";
+        isValidationOk = false;
+      }
       if (!this.host) {
         this.error.host = "common.required";
 
@@ -329,6 +370,13 @@ export default {
               ? this.ldapAdditional.filter(
                   (domain) => domain !== this.ldapDomain
                 )
+              : [],
+            metrics_enabled: this.metricsEnabled,
+            metrics_drop_instruments: this.metricsEnabled
+              ? this.metricsDropInstruments
+                  .split(",")
+                  .map((name) => name.trim())
+                  .filter((name) => name)
               : [],
             lets_encrypt: this.isLetsEncryptEnabled,
             http2https: this.isHttpToHttpsEnabled,

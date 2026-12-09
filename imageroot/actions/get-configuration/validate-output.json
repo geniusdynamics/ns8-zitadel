@@ -57,6 +57,15 @@
         },
         "ldap_organizations": {
             "type": "object"
+        },
+        "metrics_enabled": {
+            "type": "boolean"
+        },
+        "metrics_drop_instruments": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
         }
     }
 }

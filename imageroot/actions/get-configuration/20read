@@ -23,6 +23,17 @@ config["host"] = os.getenv("TRAEFIK_HOST","")
 config["http2https"] = os.getenv("TRAEFIK_HTTP2HTTPS") == "True"
 config["lets_encrypt"] = os.getenv("TRAEFIK_LETS_ENCRYPT") == "True"
 
+# Metrics: the two default dropped histograms are implicit, show only the
+# extra ones the administrator configured.
+config["metrics_enabled"] = os.getenv("METRICS_ENABLED") == "true"
+app_env = agent.read_envfile("zitadel-app.env") if os.path.exists("zitadel-app.env") else {}
+default_drops = {"http.server.request.body.size", "http.server.response.body.size"}
+config["metrics_drop_instruments"] = [
+    name
+    for name in (app_env.get("ZITADEL_INSTRUMENTATION_METRIC_DROPINSTRUMENTS") or "").split(",")
+    if name and name not in default_drops
+]
+
 state = read(MAPPING)
 domains = state.get("selected", [])
 config.update(

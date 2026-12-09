@@ -44,6 +44,24 @@ The above command will:
 - start and configure the zitadel instance
 - configure a virtual host for trafik to access the instance
 
+## Metrics
+
+Prometheus metrics are optional (off by default). Enable them in Settings, or
+with `"metrics_enabled": true` in `configure-module`. The module then exposes
+Zitadel's `/debug/metrics` and NS8 collects them every five minutes through
+`imageroot/bin/export-metrics`:
+
+```bash
+runagent -m zitadel1 export-metrics | head
+```
+
+`metrics_drop_instruments` lists extra instrument names (wildcards `*` and `?`
+allowed) that Zitadel should neither record nor export. The two body-size
+histograms Zitadel drops by default always stay dropped (a configured list
+replaces the default, so the module repeats them). This uses
+`Instrumentation.Metric.DropInstruments`, added in Zitadel v4.22.0. See
+[docs/metrics.md](docs/metrics.md) for the semantics and the exposure caveat.
+
 ## Get the configuration
 You can retrieve the configuration with
 
