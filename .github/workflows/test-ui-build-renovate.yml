@@ -15,7 +15,7 @@ jobs:
     env:
       NODE_OPTIONS: --openssl-legacy-provider
       # renovate: datasource=npm packageName=corepack
-      COREPACK_VERSION: 0.36.0
+      COREPACK_VERSION: 0.37.0
 
     steps:
       - name: Checkout code
